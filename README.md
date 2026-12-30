@@ -2,9 +2,9 @@
 
 Proyek ini bertujuan untuk mengidentifikasi pola pembelian yang tidak lazim pada data transaksi toko online di Inggris. Pelanggan dikelompokkan menggunakan RFM dan K-Means, kemudian FP-Growth digunakan untuk menemukan produk yang sering dibeli bersama pada setiap segmen. Association rules yang dihasilkan dianalisis menggunakan Isolation Forest dan Local Outlier Factor (LOF) untuk mendeteksi pola yang menyimpang.
 
-![Denah toko dengan delapan pasangan produk anomali pada segmen Casual](dashboard/preview.webp)
+[![Denah toko dengan delapan pasangan produk anomali pada segmen Casual](dashboard/preview.webp)](https://wahyuhiddayat.github.io/anomaly-detection-in-customer-purchasing-pattern/dashboard/)
 
-Hasil analisis dapat dibaca melalui [notebook](notebook/anomaly_detection.ipynb), [paper](paper/main.pdf), dan [slide presentasi](deck/anomaly_detection.pdf). Pasangan produk pada setiap segmen juga ditampilkan dalam denah toko interaktif di folder [`dashboard/`](dashboard/).
+Hasil analisis dapat dibaca melalui [notebook](notebook/anomaly_detection.ipynb), [paper](paper/main.pdf), dan [slide presentasi](deck/anomaly_detection.pdf). Pasangan produk pada setiap segmen juga dapat dilihat melalui [denah toko interaktif](https://wahyuhiddayat.github.io/anomaly-detection-in-customer-purchasing-pattern/dashboard/).
 
 ## Hasil
 
@@ -46,7 +46,7 @@ cd anomaly-detection-in-customer-purchasing-pattern
 
 ### Denah toko
 
-Buka `dashboard/index.html` di browser. Halaman ini tidak memerlukan server atau instalasi tambahan, dan tersedia dalam bahasa Indonesia dan Inggris.
+Denah toko dapat dibuka [secara online](https://wahyuhiddayat.github.io/anomaly-detection-in-customer-purchasing-pattern/dashboard/) atau melalui `dashboard/index.html` di browser tanpa server dan instalasi tambahan. Halaman ini tersedia dalam bahasa Indonesia dan Inggris.
 
 ### Notebook
 
