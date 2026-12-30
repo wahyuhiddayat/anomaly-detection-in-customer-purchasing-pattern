@@ -258,14 +258,13 @@ Four limitations affect the interpretation of the results:
 \end{itemize}
 
 \section{Deployment}
-The results were deployed as a static web page for readers who did not take part in the analysis. The page places the 100 product categories found in the rules on the shelves of an illustrated store, as shown in Fig.~\ref{fig:page}. Users select a segment to see which product pairs were flagged by both methods. Each pair can be opened to view its share of invoices in every mined segment and a suggested action. The page combines the two directions of a rule into one pair and marks the pair as anomalous if at least one direction was flagged by both methods.
-
-\begin{figure}[htbp]
+\begin{figure}[!b]
 \centering
-\includegraphics[width=\columnwidth]{store_page.png}
+\includegraphics[width=0.75\columnwidth]{store_page.png}
 \caption{Store plan on the web page for the Casual segment. Yellow routes connect the pairs flagged by both methods.}
 \label{fig:page}
 \end{figure}
+The results were deployed as a static web page for readers who did not take part in the analysis. The page places the 100 product categories found in the rules on the shelves of an illustrated store, as shown in Fig.~\ref{fig:page}. Users select a segment to see which product pairs were flagged by both methods. Each pair can be opened to view its share of invoices in every mined segment and a suggested action. The page combines the two directions of a rule into one pair and marks the pair as anomalous if at least one direction was flagged by both methods.
 
 Comparing segments on the page shows that a flag depends on the customers being analyzed. Of the 793 pairs that met the thresholds in at least one segment, 21 were flagged in one segment and 8 in two segments. No pair was flagged in more than two. The page is a prototype that displays exported results. It does not process new transactions, and it has not been evaluated with retail users.
 
