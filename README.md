@@ -78,7 +78,7 @@ pip install -r requirements.txt
 
 Proyek ini menggunakan dataset [Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail) dari UCI Machine Learning Repository. Dataset tersebut memuat 541.909 baris transaksi dari 1 Desember 2010 hingga 9 Desember 2011.
 
-## Tim
+## Anggota
 
 Proyek ini dikerjakan secara berkelompok pada mata kuliah Penambangan Data, Fakultas Ilmu Komputer Universitas Indonesia, semester genap 2024/2025:
 
