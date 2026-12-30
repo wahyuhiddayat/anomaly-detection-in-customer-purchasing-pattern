@@ -41,6 +41,7 @@ Halaman ini merupakan tahap deployment dari proyek anomaly detection. Pembaca ya
 | Berkas | Isi |
 |---|---|
 | `index.html`, `style.css` | Struktur dan tampilan |
+| `preview.webp` | Gambar pratinjau untuk README utama |
 | `js/app.js` | Teks dua bahasa, panel, tabel, dan direktori |
 | `js/shop.js` | Gambar denah, jalur, pembeli, dan kamera |
 | `js/products.js` | Nama, posisi, dan gambar 100 produk |
