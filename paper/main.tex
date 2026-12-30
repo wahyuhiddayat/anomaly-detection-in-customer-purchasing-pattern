@@ -1,0 +1,282 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite,amsmath,graphicx,booktabs,textcomp,array,url}
+\urlstyle{same}
+\graphicspath{{figures/}}
+\newcommand{\rul}[2]{#1~$\rightarrow$ #2}
+
+\begin{document}
+
+\title{Anomaly Detection in Customer Purchasing Patterns: A CRISP-DM Approach}
+
+\author{\IEEEauthorblockN{Ariana Nurlayla Syabandini\IEEEauthorrefmark{1}, Lucinda Laurent\IEEEauthorrefmark{1}, Rayhan Adhisworo Jardine Hidayat\IEEEauthorrefmark{1},\\
+Syahrul Apriansyah\IEEEauthorrefmark{1}, Wahyu Hidayat\IEEEauthorrefmark{1}, Timothy Orvin Edwardo\IEEEauthorrefmark{1}, Andi Pujo Rahadi\IEEEauthorrefmark{1}}
+\IEEEauthorblockA{\IEEEauthorrefmark{1}Faculty of Computer Science, Universitas Indonesia, Depok, Indonesia\\
+Emails: ariana.nurlayla@ui.ac.id, lucinda.laurent@ui.ac.id, rayhan.adhisworo@ui.ac.id,\\
+syahrul.apriansyah@ui.ac.id, wahyu.hidayat22@ui.ac.id, timothy.orvin@ui.ac.id, ap.rahadi@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+Understanding anomalous purchasing patterns can help online retailers decide which product associations to use in marketing and which to review first. This research applies the Cross-Industry Standard Process for Data Mining to detect and analyze such patterns in about one year of transactions from an online retailer based in the United Kingdom. We implemented a multi-stage approach. Customers were segmented based on recency, frequency, and monetary values, and association rules were mined in each segment with enough customers. Anomalous rules were then detected using Isolation Forest and Local Outlier Factor. Our analysis identified five distinct segments among 4,319 registered customers. The three smallest segments contained about 8\% of customers but accounted for 52\% of spending. In the three largest segments, 95\% to 100\% of the rules mined from half of the customers kept a lift of at least 1.2 among the other half. The two detection methods agreed on 8 to 19 anomalous rules per segment. Rule support was consistently among the two most influential metrics in three segments, whereas no metric was consistent among inactive customers. Because the dataset has no anomaly labels, the flagged rules are candidates for review rather than confirmed errors or fraud.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Anomaly detection, association rule mining, customer segmentation, isolation forest, local outlier factor
+\end{IEEEkeywords}
+
+\section{Introduction}
+Transaction data analysis helps retailers segment their customers and develop marketing strategies, both in store-based \cite{migueis2012} and online retail \cite{chen2012}. Association rules support this work by showing which products are bought together, but some of these product combinations differ strongly from the rest. Detecting such anomalous purchasing patterns is useful because anomalies can point to information that requires action \cite{chandola2009}. In retail, an unusual product combination may reflect a popular pairing, a product line that is bought as a set, or a data problem.
+
+Whether a pattern is unusual depends on the customers being compared. A combination that is common among wholesale buyers may be rare among occasional buyers. This study therefore segments customers first and then searches for anomalous association rules within each segment. It also tests whether the rules hold for customers who were not used to mine them and whether they remain after simulated errors in product categories. Finally, it examines which rule metrics influence the detected anomalies and whether that influence is consistent across parameter settings.
+
+\subsection{CRISP-DM Methodology and Technical Approach}
+We adopt the Cross-Industry Standard Process for Data Mining (CRISP-DM) methodology to align our technical analyses with practical retail needs. Its six phases are business understanding, data understanding, data preparation, modeling, evaluation, and deployment \cite{wirth2000}. Our approach combines customer segmentation, association rule mining, and anomaly detection techniques. Frequent product combinations are mined using Frequent Pattern Growth (FP-Growth) \cite{han2000} and then converted into association rules. Anomalous rules are detected using Isolation Forest \cite{liu2008} and Local Outlier Factor (LOF) \cite{breunig2000}.
+
+\subsection{Research Questions and Objectives}
+This study addresses three questions:
+\begin{enumerate}
+\item How can anomalies in customer purchasing patterns be detected when no anomaly labels are available?
+\item Do the characteristics of the anomalies differ between customer segments?
+\item Which frequent purchasing patterns are reliable enough to support marketing strategies?
+\end{enumerate}
+
+\subsection{Related Work}
+Previous research has explored individual aspects of retail data mining. In customer segmentation, Migu\'eis et al. \cite{migueis2012} proposed lifestyle-based segments derived from purchased products. Chen et al. \cite{chen2012} segmented the customers of an online retailer using recency, frequency, and monetary (RFM) values. Research on anomaly detection has produced general methods, such as Isolation Forest \cite{liu2008} and LOF \cite{breunig2000}, and reviews of general \cite{chandola2009} and time-series \cite{blazquez2021} techniques. The studies cited here address segmentation and anomaly detection separately, and they do not evaluate which product associations are unusual for a particular group of customers. Our research addresses this question by combining customer segmentation, association rule mining, and anomaly detection within the CRISP-DM framework.
+
+\section{Business and Data Understanding}
+\subsection{Business Context and Objectives}
+The retailer in this study mainly sells gifts for all occasions, and many of its customers are wholesale buyers \cite{uci2015}. Casual and wholesale buyers purchase in different ways, so a single marketing strategy is unlikely to suit both. The first business objective is to develop targeted strategies based on customer segmentation for product bundling and cross-selling. The second is to identify unusual associations that should be reviewed before they are used in business decisions. The expected users of the results are retail management and marketing teams.
+
+\subsection{Dataset Description}
+The Online Retail dataset from the University of California, Irvine (UCI) Machine Learning Repository \cite{uci2015} covers a company based in the United Kingdom. It contains 541,909 records from December 1, 2010, to December 9, 2011. Each record represents one product in one invoice, and each invoice represents one transaction. The dataset comprises eight primary variables, as described in Table~\ref{tab:variables}.
+
+\begin{table}[htbp]
+\caption{Description of the Online Retail Dataset Variables}
+\label{tab:variables}
+\centering
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.9cm}@{}}
+\toprule
+\textbf{Variable} & \textbf{Description} \\
+\midrule
+InvoiceNo & A 6-digit unique identifier for each invoice. Invoices starting with ``C'' indicate cancellations. \\
+StockCode & Product identifier. \\
+Description & Product name/description. \\
+Quantity & Number of units purchased per record. \\
+InvoiceDate & Date and time of the invoice. \\
+UnitPrice & Price per unit in British pounds (\textsterling). \\
+CustomerID & A 5-digit unique customer identifier. \\
+Country & Customer's country of residence. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exploratory Data Analysis}
+The exploratory data analysis was conducted on all 541,909 records. Key observations include 135,080 missing CustomerID entries (24.9\%) and 1,454 missing Descriptions (0.3\%). Quantity ranged from $-$80,995 to 80,995 (mean 9.55, standard deviation 218.08), with a median of 3. UnitPrice ranged from $-$\textsterling11,062.06 to \textsterling38,970. Negative Quantity values were associated with cancellations, whose InvoiceNo starts with ``C'', and with internal stock adjustments. No invoices were recorded on Saturdays. Five further findings informed subsequent data cleaning and feature engineering:
+\begin{itemize}
+\item \textbf{Missing identifiers:} Purchases without a CustomerID are treated as guest transactions. Among sales, they form 7.1\% of invoices but 16.4\% of sales value. In addition, 29.5\% of guest invoices contain more than 100 different products, compared with 1.1\% for registered customers.
+\item \textbf{Cancellations:} The dataset contains 9,288 cancellation records. One customer canceled a purchase worth \textsterling168,470 twelve minutes after placing it. Without adjustment, this customer would appear to be one of the highest spenders.
+\item \textbf{Repeated records:} The dataset contains 5,268 exact duplicates. Of these, 5,226 are sales records, which represent 0.23\% of sales value. The same product often appears more than once in an invoice, with equal quantities in 4,469 cases and different quantities in 4,634 cases. This pattern suggests separate entries rather than recording errors.
+\item \textbf{Geography and time:} The United Kingdom accounts for 90.3\% of invoices. The number of invoices rises from September and peaks at 2,769 in November 2011.
+\item \textbf{Unequal spending:} The top 5\% of registered customers account for 49\% of spending. Median spending is \textsterling656, while the maximum is \textsterling278,778.
+\end{itemize}
+
+\section{Data Preparation}
+\label{sec:preparation}
+We constructed a structured pipeline to resolve data quality issues and engineer key features for anomaly detection.
+
+\subsection{Data Cleaning}
+Table~\ref{tab:cleaning} summarizes the cleaning stages. We standardized formats by converting InvoiceDate to datetime and fixing UnitPrice (decimal correction). Text fields were trimmed and capitalized consistently. Records with a non-positive quantity or price were removed from sales. Each cancellation was matched to earlier purchases with the same customer, product, and price. The canceled units were subtracted from the most recent matching purchase first. This process matched 7,234 of 9,288 cancellations (77.9\%) with a total value of \textsterling464,240. The remaining 2,054 had no matching purchase in the dataset and were not used.
+
+Postage, bank charges, samples, vouchers, and manual adjustments were removed because they are not products. Invoices with an unspecified country were also removed. Guest transactions were then separated because purchases without an identifier cannot be linked across invoices, so their RFM values cannot be calculated. They consist of 1,366 invoices worth \textsterling1.51 million. Finally, we merged repeated products with the same price in the same invoice by summing their quantities.
+
+\begin{table}[htbp]
+\caption{Data Remaining After Each Cleaning Stage}
+\label{tab:cleaning}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Stage} & \textbf{Records} & \textbf{Invoices} & \textbf{Value (\textsterling M)} \\
+\midrule
+Raw data & 541,909 & 25,900 & 9.75 \\
+Valid sales & 530,103 & 19,959 & 10.66 \\
+Cancellations subtracted & 527,304 & 19,815 & 10.19 \\
+Non-product items removed & 524,901 & 19,642 & 9.83 \\
+Unspecified country removed & 524,455 & 19,629 & 9.82 \\
+Guest transactions separated & 393,237 & 18,263 & 8.31 \\
+Repeated products merged & 383,389 & 18,263 & 8.31 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Feature Engineering}
+We extracted two groups of features: product categories for association rule mining and customer metrics for segmentation. Product categories were derived from Description using rule-based pattern matching. They were needed because variants of the same item, such as teacups in different colors, are recorded as separate products. Each category describes the type of item rather than its motif, color, or material.
+
+Product names were normalized and matched as whole words against a manually defined dictionary. When several phrases matched, the longest one was used. The assignments were then reviewed with the assistance of two large language models. The review corrected 297 of the 3,508 products recognized by the dictionary (8.5\%). The final mapping contains 259 categories that cover 99.4\% of product purchases. Products without a suitable category kept their original names.
+
+Customer metrics follow the RFM approach. Recency is the number of days since a customer's last invoice and indicates how active the customer is. Frequency is the number of invoices and indicates loyalty. Monetary is the total spending after cancellations, calculated from Quantity $\times$ UnitPrice, and indicates customer value. The three metrics were standardized before clustering.
+
+\section{Modeling and Evaluation}
+\subsection{Modeling Approach}
+To detect anomalies in customer purchasing patterns, we implemented a multi-stage approach that integrates several data mining techniques. Customers were first grouped based on purchasing behavior using RFM metrics and K-Means, a combination previously applied to online retail \cite{chen2012}. FP-Growth was then used to identify product purchasing patterns within each customer segment. Finally, Isolation Forest and LOF were used to identify association rules that deviate from the other rules in the same segment. Each segment thus provides its own baseline for deciding which rules are unusual. The analysis was implemented in Python using scikit-learn 1.3.0, mlxtend 0.22.0, and SHapley Additive exPlanations (SHAP) 0.42.1.
+
+\subsection{Customer Segmentation with K-Means}
+K-Means was evaluated for $k=2$ to $k=10$ using the Silhouette \cite{rousseeuw1987}, Calinski-Harabasz \cite{calinski1974}, and Davies-Bouldin \cite{davies1979} scores, as shown in Fig.~\ref{fig:clusters}. The highest Silhouette score was 0.90 at $k=2$, but this solution only separated 22 customers from the other 4,297. Between $k=4$ and $k=5$, the Silhouette score was similar (0.62 and 0.60), while the other two scores favored $k=5$. Both improved further at $k=6$. We selected $k=5$ because it separates three customers with very high spending and remains easy to interpret. The number of segments is therefore a modeling choice and not a unique optimum.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{cluster_metrics.pdf}
+\caption{Clustering scores for each number of clusters. The highlighted point marks the selected value of $k=5$.}
+\label{fig:clusters}
+\end{figure*}
+
+Table~\ref{tab:segments} presents the average RFM values of the five customer segments. Casual Buyers are still active, but they do not transact frequently and have moderate expenditure. Inactive Customers rarely transact and have low expenditure. Frequent Mid-to-High Value Customers transact quite frequently and have relatively high expenditure. Loyal High-Value Customers are very active and spend considerably more. The Very Important Person (VIP)/Wholesale segment contains very active customers with extreme expenditure, who are possibly wholesale customers. As shown in Fig.~\ref{fig:share}, the last three segments together contain about 8\% of customers and account for 52\% of spending.
+
+\begin{table}[htbp]
+\caption{Mean RFM Values by Segment}
+\label{tab:segments}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Segment} & \textbf{Customers} & \textbf{Recency} & \textbf{Frequency} & \textbf{Monetary (\textsterling)} \\
+\midrule
+Casual Buyers & 2,929 & 44.9 & 3.3 & 1,189 \\
+Inactive Customers & 1,062 & 249.1 & 1.5 & 487 \\
+Frequent Mid-to-High & 306 & 15.1 & 17.3 & 8,087 \\
+Loyal High-Value & 19 & 6.8 & 74.9 & 58,445 \\
+VIP/Wholesale & 3 & 3.7 & 59.0 & 242,724 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{segment_share.pdf}
+\caption{Share of customers and spending in each segment.}
+\label{fig:share}
+\end{figure}
+
+Segment stability was measured by repeating the clustering on 30 bootstrap samples \cite{hennig2007}. For each original cluster, we calculated the Jaccard similarity with the most similar cluster in the new result. Only the customers included in the sample were compared, and each was counted once. The mean similarity was 0.97 for the Casual and Inactive segments, 0.78 for Frequent, 0.65 for Loyal, and 0.73 for VIP. Results for the small segments should therefore be interpreted with caution.
+
+\subsection{Association Rule Mining using FP-Growth}
+After grouping customers, we implemented association rule mining to identify product purchasing patterns within each segment. The FP-Growth algorithm was chosen because it avoids the candidate generation required by the Apriori algorithm \cite{han2000}. Product categories served as items and invoices as baskets. Only rules between two categories were considered. The VIP segment was excluded because it contains three customers. All other segments used the same thresholds: support of at least 3\%, confidence of at least 30\%, and lift of at least 1.5.
+
+These thresholds were selected by comparing 18 combinations of support (2\%, 3\%, and 5\%), confidence (30\% and 40\%), and lift (1.2, 1.5, and 2.0). For each combination, rules were mined from a random half of the customers and evaluated on the other half. This procedure was repeated 10 times. A rule was considered valid if its lift among the unseen customers was at least 1.2. Lowering the lift threshold to 1.2 reduced the share of valid rules to between 89\% and 91\% in the Inactive and Frequent segments. Raising support to 5\% or confidence to 40\% removed more than half of the rules in the three largest segments. The selected values balance the number of rules and their validity.
+
+\begin{table}[htbp]
+\caption{Association Rules by Segment}
+\label{tab:rules}
+\centering
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Segment} & \textbf{Invoices} & \textbf{Rules} & \textbf{\shortstack[r]{Mean\\lift}} & \textbf{\shortstack[r]{Max.\\lift}} & \textbf{\shortstack[r]{Valid\\(\%)}} & \textbf{\shortstack[r]{Stable\\(\%)}} \\
+\midrule
+Casual & 9,749 & 177 & 1.96 & 4.31 & 99.9 & 63.8 \\
+Inactive & 1,631 & 138 & 2.12 & 5.18 & 94.8 & 58.7 \\
+Frequent & 5,283 & 136 & 2.01 & 4.66 & 95.7 & 67.6 \\
+Loyal & 1,423 & 824 & 2.21 & 8.60 & 88.7 & 70.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:rules} presents the results. Product categories were necessary because the same thresholds produced only 0 to 37 rules per segment when the original product names were used. The Loyal segment produced the most rules but had the lowest share of valid rules. Its rules also depend heavily on a few buyers, since three customers account for 37\% of its invoices.
+
+Because categories were assigned using a dictionary, we also tested how sensitive the rules are to incorrect assignments. In each of 30 repetitions, 5\% of products were moved to random categories and the rules were mined again. Rules that appeared in at least 90\% of the repetitions are reported as stable. Between 59\% and 71\% of the rules met this criterion. One stable rule is \rul{doily}{cake case}, with a lift of 3.62 in the Casual segment and 4.60 in the Inactive segment. Another is \rul{hand warmer}{hot water bottle}, with a lift of 3.35 in the Casual segment and 4.35 in the Frequent segment. The rule \rul{teacup}{cake stand} was stable in the Frequent segment, with a lift of 3.42.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{anomalous_rules.pdf}
+\caption{Support and lift of the association rules in each segment. Each point represents one rule.}
+\label{fig:anomalies}
+\end{figure*}
+
+\subsection{Anomaly Detection Methodology}
+After mining the rules of each customer segment, we combined two algorithms to detect anomalies among them. Isolation Forest \cite{liu2008} was used to detect global anomalies by recursively isolating observations through random feature selection and threshold values. It used 500 trees and a contamination of 7\%. LOF \cite{breunig2000} was used to detect local anomalies by comparing the local density of a data point with the local density of its neighbors. It used 20 neighbors.
+
+Each rule was represented by seven standardized metrics: antecedent support, consequent support, support, confidence, lift, leverage, and conviction. Conviction measures how far a rule departs from independence while taking its direction into account \cite{brin1997}. The contribution of each metric to the Isolation Forest result was measured using SHAP \cite{lundberg2017} with the tree-based explainer \cite{lundberg2020}. The explained output is the average path length across trees, where a shorter path indicates a more anomalous rule. The mean absolute SHAP value of the flagged rules was calculated for each metric.
+
+Accuracy, precision, and recall cannot be calculated because the dataset has no anomaly labels. The parameters were therefore assessed by the stability of the results. The contamination value determines how many rules Isolation Forest flags. These counts are thus a consequence of the setting and not an estimate of how many anomalies exist. Across 10 random seeds, the mean Jaccard similarity of the flagged rules ranged from 0.74 to 0.88 with 100 trees and from 0.88 to 0.96 with 500 trees.
+
+LOF was sensitive to the number of neighbors. In the Casual segment, the number of flagged rules ranged from 4 to 32 for settings between 5 and 50 neighbors. LOF therefore serves as a comparison for Isolation Forest.
+
+\subsection{Anomaly Detection Results and Analysis}
+Table~\ref{tab:anomalies} lists the number of flagged rules. SHAP values were used to identify the metrics that contributed most to the Isolation Forest output. Their influence was checked in 15 runs that combined three contamination values (5\%, 7\%, and 10\%) with five random seeds. Support was among the two most influential metrics in every run for the Casual, Frequent, and Loyal segments. In the Casual segment, conviction was the other leading metric in 93\% of the runs. In the Inactive segment, no metric appeared in more than 60\% of the runs, so no consistent metric can be reported.
+
+\begin{table}[htbp]
+\caption{Anomalous Rules by Segment}
+\label{tab:anomalies}
+\centering
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+\textbf{Segment} & \textbf{Rules} & \textbf{IF} & \textbf{LOF} & \textbf{Both} & \textbf{Consistent metrics} \\
+\midrule
+Casual & 177 & 13 & 15 & 10 & Support and conviction \\
+Inactive & 138 & 10 & 17 & 8 & None \\
+Frequent & 136 & 10 & 19 & 10 & Support \\
+Loyal & 824 & 58 & 23 & 19 & Support \\
+\bottomrule
+\addlinespace
+\multicolumn{6}{@{}p{8.2cm}@{}}{\footnotesize IF: Isolation Forest. A metric is consistent if it ranks among the two most influential metrics in at least 90\% of the 15 runs.}
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:anomalies} shows the position of the rules flagged by both methods. Many of them have either high support or high lift. In the Frequent segment, lunch bag and jumbo bag appear together in 14\% of invoices, while the median support is 4\%. In the Inactive segment, decoration and t-light holder appear together in 13\% of invoices. An example of high lift is \rul{number tile}{hook} in the Loyal segment. Its lift is 6.10, while the median lift is 2.04, and its confidence is 77\%. Other flagged rules, particularly in the Loyal segment, stand out only when several metrics are considered together.
+
+The flagged rules are statistically unusual, but they are not necessarily errors. High-support rules describe popular combinations, and high-lift rules may describe items that are used together. The flagged rules are therefore best used as a short list for manual review.
+
+\subsection{Business Insights}
+Recommendations were based on rules that are stable and not flagged as anomalous. The strategies for each segment are summarized in Table~\ref{tab:strategy}, together with the rule that has the highest lift among those meeting both conditions. These rules can support bundles and product recommendations. For the VIP segment, account management is more appropriate than general rules because it contains only three customers. The strategies follow from the segment profiles, and their effect on sales has not been measured. They should be tested in a controlled experiment before they are adopted.
+
+\begin{table}[htbp]
+\caption{Suggested Strategy and Example Rule by Segment}
+\label{tab:strategy}
+\centering
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}p{2.3cm}r@{}}
+\toprule
+\textbf{Segment} & \textbf{Strategy} & \textbf{Example rule} & \textbf{Lift} \\
+\midrule
+Casual & Cross-selling, affordable bundling, and time-limited promotions & \rul{cake tin}{storage tin} & 3.41 \\
+Inactive & Reactivation offers, cross-selling, and discounts & \rul{tissue}{cake case} & 3.34 \\
+Frequent & Cross-selling, upselling, and seasonal promotions & \rul{plate}{bowl} & 3.08 \\
+Loyal & Upselling, personalization, and loyalty programs & \rul{tin}{cushion} & 4.10 \\
+VIP & Wholesale deals and dedicated account management & Not mined & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Model Limitations}
+Four limitations affect the interpretation of the results:
+\begin{itemize}
+\item \textbf{Imbalanced Segments:} Casual Buyers make up 67.8\% of customers. The Loyal and VIP segments contain only 19 and 3 customers, so their results cannot be generalized.
+\item \textbf{Temporal Constraints:} The dataset only covers about one year, which limits the ability to analyze longer seasonal patterns.
+\item \textbf{Anomaly Detection Parameter Limitations:} The contamination value and the number of neighbors strongly influence detection results. The accuracy of the results cannot be evaluated without labels. The flagged rules therefore remain candidates for review.
+\item \textbf{Product Categorization:} Product categories were extracted with a rule-based approach and were not manually verified for every product. The sensitivity test covers only random errors, so systematic errors could still affect the rules.
+\end{itemize}
+
+\section{Deployment}
+The results were deployed as a static web page for readers who did not take part in the analysis. The page places the 100 product categories found in the rules on the shelves of an illustrated store, as shown in Fig.~\ref{fig:page}. Users select a segment to see which product pairs were flagged by both methods. Each pair can be opened to view its share of invoices in every mined segment and a suggested action. The page combines the two directions of a rule into one pair and marks the pair as anomalous if at least one direction was flagged by both methods.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{store_page.png}
+\caption{Store plan on the web page for the Casual segment. Yellow routes connect the pairs flagged by both methods.}
+\label{fig:page}
+\end{figure}
+
+Comparing segments on the page shows that a flag depends on the customers being analyzed. Of the 793 pairs that met the thresholds in at least one segment, 21 were flagged in one segment and 8 in two segments. No pair was flagged in more than two. The page is a prototype that displays exported results. It does not process new transactions, and it has not been evaluated with retail users.
+
+\section{Conclusion and Future Work}
+This study applied the CRISP-DM methodology to detect anomalies in customer purchasing patterns within online retail transactions. The integrated approach combined segmentation, association rule mining, and anomaly detection techniques. It showed that anomalous patterns can be shortlisted without labels by representing association rules through their metrics and comparing two detection methods. The two methods agreed on 8 to 19 rules per segment. Whether these rules are truly anomalous still requires expert review.
+
+The characteristics of anomalous rules differed between segments. Support was consistently influential in the Casual, Frequent, and Loyal segments, while the Inactive segment had no consistent metric. In the three largest segments, 95\% to 100\% of the rules remained valid among unseen customers. Rules that were also stable under simulated category errors and not flagged as anomalous provide the most reliable basis for marketing strategies. An example is \rul{cake tin}{storage tin} in the Casual segment.
+
+Future research could collect expert labels for the flagged rules and investigate hybrid supervised and unsupervised approaches. Data from several years would support temporal modeling and better identification of seasonal patterns. The methodology could also be extended to cross-channel retail environments, and the recommended strategies could be tested in a controlled experiment.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

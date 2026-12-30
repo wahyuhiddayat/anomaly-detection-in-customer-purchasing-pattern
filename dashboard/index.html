@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFFFFF">
+<title>Produk yang sering dibeli bersama</title>
+<meta name="description" content="Denah interaktif berisi pasangan produk yang sering dibeli bersama di empat segmen pelanggan toko online di Inggris.">
+<link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" id="skip" href="#directory"></a>
+<main>
+  <section class="shop" id="shop">
+    <div class="panel">
+      <header>
+        <div class="languages" role="group" aria-label="Bahasa / Language">
+          <button type="button" data-language="id" lang="id">Indonesia</button>
+          <button type="button" data-language="en" lang="en">English</button>
+        </div>
+        <h1 data-text="title"></h1>
+        <p class="lede" data-text="lede"></p>
+      </header>
+      <div class="segments" id="segments" role="group"></div>
+      <div class="detail" id="detail" tabindex="-1"></div>
+    </div>
+    <div class="plan" id="plan">
+      <canvas id="canvas" role="img"></canvas>
+      <div class="zoom" id="zoom">
+        <button type="button" data-zoom="in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
+        <button type="button" data-zoom="out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+        <button type="button" data-zoom="reset"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5"/></svg></button>
+      </div>
+      <div class="key"><p id="hint"></p><ul id="key"></ul></div>
+    </div>
+  </section>
+
+  <section class="band compare">
+    <div class="intro"><h2 data-text="compareTitle"></h2><p id="compareText"></p><ul class="table-key" id="tableKey"></ul></div>
+    <table id="table"></table>
+  </section>
+
+  <section class="band directory" id="directory" tabindex="-1">
+    <div class="intro"><h2 data-text="directoryTitle"></h2></div>
+    <div class="departments" id="departments"></div>
+  </section>
+
+  <section class="band method">
+    <div class="intro"><h2 data-text="methodTitle"></h2><p class="links" id="links"></p></div>
+    <div class="columns">
+      <ol id="steps"></ol>
+      <div><h3 data-text="limitsTitle"></h3><ul id="limits"></ul></div>
+    </div>
+  </section>
+</main>
+<p class="spoken" id="spoken" aria-live="polite"></p>
+<script src="js/pairs.js"></script>
+<script src="js/products.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
